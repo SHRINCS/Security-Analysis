@@ -646,6 +646,12 @@ Each item was checked on the rendered page. The full evidence is in `notes/paper
     at most `|T₁| + |T₂|` challenges and the bound is independent of `p`.
 12. **M abstract and §6.1.** "between 121.4 and 122.7 bits" while Table 5 gives 122.75. This is
     consistent with the document's round-down convention; saying so once would help.
+13. **M Theorem 4.3, p. 49: `q₅ < 2^{h_sl}` and `q₈ < 2^{h_sl}·kt`.** The exact counts are
+    `q₅ = 2^{h_sl}` (one `Th_k` root compression per FORS instance) and `q₈ = 2^{h_sl}·kt` (one
+    target per FORS leaf), so both should be `≤`. The other printed target counts hold strictly,
+    and the Stage-1 virtual-hypertree work is below `Q^sl_Λ`. No figure changes, since the generic
+    bounds do not depend on the number of targets. Lean: `Evidence.TargetCounts.counts_shrincs`,
+    `printed_bounds`, `slTreeAddresses_le_QslLambda`.
 
 ### 7.4 Results that hold under weaker hypotheses than printed (optional tightening)
 
