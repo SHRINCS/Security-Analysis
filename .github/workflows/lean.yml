@@ -105,6 +105,9 @@ jobs:
           #print axioms ShrincsSecurity.Notions.Generic.Rows.STcrProp.succ_le
           #print axioms ShrincsSecurity.Concrete.Sharp.table5_full_sharp
           #print axioms ShrincsSecurity.Shrincs.theorem_4_1_full_itsrCap
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_le_fullBound
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_le_fullBoundSharp
           EOF
           # Ensure no non-standard axioms (such as sorryAx) appear (collapse wrapped lines first)
           awk '/^ / { printf "%s", $0; next } { if (NR>1) print ""; printf "%s", $0 } END { print "" }' /tmp/axioms.log > /tmp/axioms_flat.log

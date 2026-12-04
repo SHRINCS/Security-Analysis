@@ -46,6 +46,7 @@ Each departure is classified as one of:
 | M Theorem 4.3 (standalone SLH-DSA, `[HK22]`) | `Slhdsa.theorem_4_3`, `theorem_4_3_of_ud_le`, `slhdsaScheme_perfectlyComplete`, `Complexity.theorem_4_3_stage2Bounds` (`ξ̃_sl ≤ ξ + V_sl = ξ + 2741`), lazy-cached `PRF` variant `Complexity.theorem_4_3_lazy` | digest encoding injective (`yToBytes`), message encoding injective (`enc.Injective`), hedged pure mode, standard model for `Th_λ` and `H_msg^sl` (`ITSR`); tracks worst-case `Th_λ` oracle-evaluation counts (not non-hash RAM/circuit overhead; §4.6) |
 | M Lemma 5.1 (verification query counts) | `Scheme.VerifyCount.*`, `Concrete.Vsf_bounds_fxmssVerify`, `Concrete.Vsl_bounds_slVerify` | stateful path proved on explicit-query `fxmssPkFromSigM` (`simulateQ_fxmssPkFromSigM = Fxmss.pkFromSig`); stateless path proved on `SLHDSA.GeneralScheme.verifyInternalM` (`shrincs_verify_stateless_eq_simulateQ = Shrincs.verify`) (§4.7) |
 | M §6 classical and quantum figures | `Concrete/`, `Concrete/Quantum/` | evaluation of Table 6/7 sums; the SM-DSPR row is the document's conjecture (§2, §4.7) |
+| M Theorem 4.1, end to end in the classical ideal model | `Ideal.theorem_4_1_ideal`, `theorem_4_1_ideal_le_fullBound`, `theorem_4_1_ideal_le_fullBoundSharp` | SM-DSPR conjecture (`Games.DsprConj`); Conjecture 3.1 replaced by `ε_gc` (Lemma 3.2); narrowings: oracles at the session seed only, none in `chooseShape`; corollaries fix `q_s = 2^40` in total (§4.8) |
 | M Lemma C.8 (quantum ZeroDist) | `Undetectability.ZeroDist.Adaptive.advantage_le_of_lossless` | the document's halting assumption (Remark C.1); stage 2 as effect (§5.2) |
 | M Lemmas C.1, C.3, C.5; Corollaries C.1, C.3 (QROM) | `Undetectability.ReproQrom.*` (`lemmaC3_both_sharp`, `lemmaC3_half`, `lemmaC3_one`, `lemmaC1`, `corollaryC1`, `diReproProb_eq_reproProb_filterRun`, `diRepro_corollaryC3`); real algebra in `Undetectability.ReproHalf.*` | multi-stage unitary QROM circuit model (`ReproProg`/`DIReproProg`) with fixed per-stage query counts `q : Fin (R + 1) → ℕ` over any finite `[AddCommGroup Y]` (§5.2); no quantum lifting of `B₁`/`B₁⁺` |
 | U Lemmas 1, 2, 3 (endpoint), 7, 8, 10, 11, 13, 14, 15; Theorems 9, 16; Corollary 12 | `Undetectability/` (`TwoStageAdversary.smUdAdv_le`, `smUdAdv_le_xor`, `lemma10`, `lemma11`, `corollary12`) | quantum combs with static `(q₁, q₂)` split (§5.1); `lemma11` uses bare `hopAccept` rather than a comb (§5.1); Lemma 10 and Corollary 12 proved unconditionally for any `[AddCommGroup N]` via the polynomial method (§5.1) |
@@ -200,8 +201,8 @@ document's `2^-h`; `Concrete.theta_fin_two_pow`).
 - **Theorem F.2. Route and scope.** Classical half only; derived directly from I Theorem 1 rather
   than via M Appendix F's adaptive-reprogramming proof, and stated for `ITSR.Game` (an oracle with
   uniform digests, `ITSR.advantage_le_theoremF2`). The document's `MAP ∘ H` (Definition 4.11,
-  `Notions.itsrSucc`) is such an oracle when `MAP` has equal-size fibres (M Remark F.1); that
-  transfer is not formalised.
+  `Notions.itsrSucc`) is such an oracle when `MAP` has equal-size fibres (M Remark F.1); the
+  equal-fibre property and the transfer are proved in the ideal model (`Ideal/ItsrMap.lean`, §4.8).
 
 ### 4.4 Claim 4.10 and the digest encoding
 
@@ -519,8 +520,54 @@ Quantum: Table 5, Claims 6.1–6.4, Remark 6.1, the abstract's `2^58.0–2^59.2`
 
   `table5_sl_sharp`, `table5_sf_sharp`, `table5_full_sharp`; each sharp bound is ≤ the paper's for
   all `ξ, L` (`slBoundSharp_le`, `sfBoundSharp_le`, `fullBoundSharp_le`). Like the rest of
-  `Concrete/`, these are evaluations of sums of generic bounds under Convention I, not yet linked to
-  `theorem_4_1_full` (that is the ideal-model work in progress).
+  `Concrete/`, these are evaluations of sums of generic bounds under Convention I. §4.8 proves the
+  full-scheme figure as a consequence of Theorem 4.1 in the ideal model.
+
+### 4.8 Theorem 4.1 end to end in the classical ideal model (`Ideal/`)
+
+`Ideal.theorem_4_1_ideal` bounds the success of every ideal-model forger by an explicit sum: every
+term of `Complexity.theorem_4_1_full_precomp` replaced by its classical ROM bound at the query
+counts the reductions make (`ξ + 497`, `ξ + 2741`, `q_h`), plus `ξ/|K|` for each of `PRF` and
+`PRF_msg`. `theorem_4_1_ideal_le_fullBound` and `theorem_4_1_ideal_le_fullBoundSharp` show the sum is
+at most the paper's Claim 6.4 bound (`Concrete.fullBound`, 121.47 bits) and the sharpened sum
+(`Concrete.Sharp.fullBoundSharp`, 121.99 bits). This is the first place where a Section 6 figure is
+a consequence of the scheme's security theorem rather than an evaluation of a sum. A reviewer
+agent checked the game, the budgets, the encodings and every hypothesis for faithfulness and
+vacuity.
+
+- **The model. Forced (framework).** The paper's ideal model draws each named function uniformly.
+  Averaging `theorem_4_1_full` over a family of primitive bundles cannot be stated in Lean: every
+  signature, state and reduction type is indexed by the whole bundle (`Scheme.Shrincs.Signature pr`,
+  `SfFullTable pr`, …), so a reduction for one bundle and the same reduction for another have
+  different types. The formalisation uses one bundle `idealPr` whose public seed carries the random
+  tables (`PK.seed = (k, Th, H_grind, H_msg^sl)`, all uniform) and whose secret keys carry the
+  `PRF` / `PRF_msg` tables with a uniform key index; `H_msg^sf` stays the lazily sampled oracle.
+  Addresses are encoded as the paper's 22-byte ADRS (injective on in-range addresses); the
+  reductions' challenge tweaks are proved in range (`Ideal/Range/`). The forger is an oracle
+  algorithm (`IdealForgerX`) that sees only the 128-bit `k`, never the tables, and every reduction
+  is proved to read the tables only through its queries (`Ideal/Oblivious/`, exact program
+  equality under a change of the hidden tables).
+- **Conjecture 3.1 replaced by `ε_gc`.** `H_grind` is read through a patch that replaces grinding
+  rows with no valid counter; the patch changes the uniform table with probability at most `ε_gc`
+  (Lemma 3.2, `< 2^-994`), which is added to the S-TCR(Prop) term. The patched `H_grind` is not
+  itself uniform; moving to an unpatched game would cost one more `ε_gc` (not proved; numerically
+  inside the corollaries' slack).
+- **Conjecture 4.1 not needed.** In the ideal model the reductions' collection queries are free
+  (they evaluate the hidden tables at tweaks disjoint from the challenge tweaks); only first-stage
+  direct queries would pay `q₁/|P|`, and there are none.
+- **SM-DSPR.** Hypothesis `Games.DsprConj`: the paper's conjectured row for every SM-DSPR adversary
+  at `idealPr` whose second stage reads the tables only through its `≤ q` queries. The restriction
+  is necessary: the seed carries the tables, so without it an adversary could read them.
+- **Narrowings of the adversary class.** (i) Oracles answer at the session seed only; other seeds
+  are independent slices the forger could simulate. (ii) `chooseShape` makes no oracle query; a
+  query there needs a guess of `PK.seed` and would cost `q₁/|P|` (Lemma C.9), not proved here. The
+  theorem's own closed form, `(51ξ + 81722)/2^128 + …`, lacks the `|P|` summands only because of
+  (ii); the sharpened sum (slope 64) keeps them and is the figure in the paper's adversary model.
+- **Signing budget in the corollaries.** They fix `q_s = 2^40` in total and evaluate ITSR at
+  `p = q_s`; the paper uses `2^40` as the stateless cap with `q_s = q_s^{sl} + L` (M §6.3). The main
+  theorem holds for every `q_s`. Lifting the ITSR step to a separate stateless cap
+  (cf. `Shrincs.SlCapForger`) is not done.
+- **Remark F.1** (the digest-to-index map has equal fibres) is proved (`Ideal/ItsrMap.lean`).
 
 ---
 

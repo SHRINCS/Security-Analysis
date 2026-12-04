@@ -44,3 +44,4 @@ public import ShrincsSecurity.Evidence.CollectionBudgets
 public import ShrincsSecurity.Shrincs.ItsrCap
 public import ShrincsSecurity.Notions.Generic.Rows.All
 public import ShrincsSecurity.Concrete.Sharp.All
+public import ShrincsSecurity.Ideal.Theorem
