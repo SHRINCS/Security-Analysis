@@ -350,10 +350,18 @@ Departures:
     FORS-leaf `SM-TCR(F)` hop and keeps XMSS `H` (`B_tcrH_xmss`) and FORS `H` (`B_tcrH_fors`) as
     two separate `SM-TCR(H)` terms. Under `SlCharge.uniform` the concrete total coincides, while
     under `SlCharge.perFunction` (footnote 15) `Concrete/Paths.lean` evaluates the paper's multiset.
-  - **ITSR query cap in Claim 4.16 (`q_s` vs. `q_s^{sl}`). Choice.** Because
+  - **ITSR query cap in Claim 4.16 (`q_s` vs. `q_s^{sl}`). Resolved by a variant.** Because
     `Notions.ShrincsAdversary` tracks a single aggregate signing cap `qs = q_s^{sf} + q_s^{sl}`,
-    `B_itsr` in `claim_4_16` / `theorem_4_1_full` is typed with cap `qs` (even though only
-    stateless queries are forwarded to ITSR).
+    `B_itsr` in `claim_4_16` / `theorem_4_1_full` is typed with cap `qs`. For a forger that also
+    bounds its stateless signing queries by `qsl` (`Shrincs.SlCapForger`), `claim_4_16_itsrCap` and
+    `theorem_4_1_full_itsrCap` (`Shrincs/ItsrCap.lean`) state the ITSR term at the paper's cap
+    `p = q_s^{sl}` (`B_itsr_chalBound_cap`); the other terms are unchanged.
+  - **Collection budgets `q_{λ,i}` (Theorems 4.1, 4.2).** Each precomputing reduction's Stage-1
+    collection-oracle count is proved (`Evidence.CollectionBudgets`: `B2Pre_collBound` …
+    `B8SPre_collBound`) and is at most the paper's formula (`theorem_4_2_collBudgets`,
+    `theorem_4_1_collBudgets`). The paper's budget exceeds the Lean count by exactly `L·l_sf + q_kg`
+    (by `q_kg` for `B4`), because the paper charges `w` steps per chain where a chain has `w − 1`
+    (`paper_eq_count`). The budgets do not enter any bound.
   - **Stage-2 `Th_λ`-evaluation complexity (`ξ̃_sf ≤ ξ + V_sf`, `ξ̃_sl ≤ ξ + V_sl`), Stage-1
     `O_coll` query bounds, and remaining scope (`Complexity/{Defs,Slhdsa,SfTable,Stateful}.lean`).**
     - On the **stateless side** (`Slhdsa/TableExtract.lean`, `Slhdsa/WotsHybrid.lean`,
@@ -652,6 +660,10 @@ Each item was checked on the rendered page. The full evidence is in `notes/paper
     and the Stage-1 virtual-hypertree work is below `Q^sl_Λ`. No figure changes, since the generic
     bounds do not depend on the number of targets. Lean: `Evidence.TargetCounts.counts_shrincs`,
     `printed_bounds`, `slTreeAddresses_le_QslLambda`.
+14. **M Theorem 4.2, p. 48: collection budgets.** Correct but loose: they count `w` chain steps per
+    WOTS+C chain where there are `w − 1`, so each `q_{λ,i}` except `q_{λ,2}` exceeds the
+    reductions' actual count by `L·l_sf` (`Evidence.CollectionBudgets.paper_eq_count`). No figure
+    depends on them.
 
 ### 7.4 Results that hold under weaker hypotheses than printed (optional tightening)
 

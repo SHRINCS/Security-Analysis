@@ -40,3 +40,5 @@ public import ShrincsSecurity.Complexity.Slhdsa
 public import ShrincsSecurity.Complexity.SfTable
 public import ShrincsSecurity.Complexity.Stateful
 public import ShrincsSecurity.Concrete.Quantum.All
+public import ShrincsSecurity.Evidence.CollectionBudgets
+public import ShrincsSecurity.Shrincs.ItsrCap
