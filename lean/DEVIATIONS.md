@@ -161,6 +161,14 @@ document's `2^-h`; `Concrete.theta_fin_two_pow`).
 
 ### 4.3 Generic bounds (Appendices C–G)
 
+- **Table 6 classical rows, now theorems (`Notions/Generic/Rows/`).** Standalone ROM games:
+  SM-TCR `≤ (q₂+1)/|N| + q₁/|P|` (`Rows.SmTcr.succ_le`, also derived from Theorem E.1 at the
+  trivial partition, `succ_le_viaE1`), S-TCR(Prop) `≤ (q₂+1)/|N| + q₁/|P|` (`Rows.STcrProp.succ_le`,
+  every `Prop`, bounded search), PRF `≤ q/|K|`, SM-UD `≤ (q₁+q₂)/|M|`, SM-PRE
+  `≤ (q+1)/|N| + (q+1)/|M|`. With the collection oracle: `SmTcr.collSucc_le`,
+  `STcrProp.collSucc_le` give `(q₂+1)/|N| + 3q₁/|P|` (Lemma 4.1 plus the stand-alone bound). The
+  SM-TCR and S-TCR(Prop) rows are sharper than Table 6 (`succ_le_table6`); see §7.3 item 15. SM-DSPR stays
+  the paper's conjecture.
 - **Lemma 4.1 (i). Route; scope.** Proved as
   `Pr[collection game] ≤ Pr[stand-alone game](A′) + 2q/|P|` for any property satisfying
   `Discipline`, with `q` the first-stage evaluations (the document's `ξ`):
@@ -498,6 +506,21 @@ Quantum: Table 5, Claims 6.1–6.4, Remark 6.1, the abstract's `2^58.0–2^59.2`
     rows are certified.
 - **Theorems F.3, G.1 (quantum). Scope.** They are not formalised; their Table 6 rows are
   definitions.
+- **Sharpened figures (`Concrete/Sharp/`).** The same sums with (a) the sharp SM-TCR and
+  S-TCR(Prop) rows and (b) `w − 2 = 14` SM-UD terms, which is what the Lean theorems carry
+  (`Σ_{γ < w−2}`; the paper relaxes Claim 4.4's `w − 2` to `w`), every other row and convention
+  unchanged, including the SM-DSPR conjecture:
+
+  | Path | Paper (p. 76) | Sharp rows (certified) | Closed form |
+  |---|---|---|---|
+  | Stateless (Thm 4.3) | 122.23 (−111.4) | [122.82, 122.83] (−111.88…−111.87) | `(36ξ+71277)/2^128 + itsrSl(ξ+1)` |
+  | Stateful (Thm 4.2), any `L` | 122.75 (−114.2) | [123.19, 123.20] (−114.65…−114.64) | `(28ξ+10445)/2^128 + (ξ+2)/2^256` |
+  | Full (Thm 4.1), any `L` | 121.47 (−111.2) | [121.99, 122.00] (−111.69…−111.68) | `(64ξ+81723)/2^128 + itsrSl(ξ+1) + (ξ+12)/2^256` |
+
+  `table5_sl_sharp`, `table5_sf_sharp`, `table5_full_sharp`; each sharp bound is ≤ the paper's for
+  all `ξ, L` (`slBoundSharp_le`, `sfBoundSharp_le`, `fullBoundSharp_le`). Like the rest of
+  `Concrete/`, these are evaluations of sums of generic bounds under Convention I, not yet linked to
+  `theorem_4_1_full` (that is the ideal-model work in progress).
 
 ---
 
@@ -664,6 +687,14 @@ Each item was checked on the rendered page. The full evidence is in `notes/paper
     WOTS+C chain where there are `w − 1`, so each `q_{λ,i}` except `q_{λ,2}` exceeds the
     reductions' actual count by `L·l_sf` (`Evidence.CollectionBudgets.paper_eq_count`). No figure
     depends on them.
+15. **M Table 6, p. 77: the SM-TCR and S-TCR(+C) rows are loose.** Table 6 gives
+    `(2q+1)/|N| + 2q/|P|`. SM-TCR (Definition 4.4) is SM-TCR-EXCL (Definition 4.7) with
+    `T₂ = T₃ = ∅`, so the paper's own Theorem E.1 gives `(q₂+1)/|N| + q₁/|P|`; the same bound holds
+    for S-TCR(Prop) (the search points all carry `m_j` and winning needs `m* ≠ m_j`). Lean:
+    `Rows.SmTcr.succ_le`, `succ_le_viaE1`, `Rows.STcrProp.succ_le`. With these rows and Claim 4.4's
+    unrelaxed `w − 2`, the classical figures rise by 0.44 (stateful), 0.59 (stateless) and 0.52
+    (full) bits (§4.7). Also: the row is labelled `S-TCR(+C)` in Table 6 and `S-TCR(Prop)` in
+    Theorem 4.1.
 
 ### 7.4 Results that hold under weaker hypotheses than printed (optional tightening)
 
