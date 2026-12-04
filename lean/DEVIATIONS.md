@@ -46,7 +46,7 @@ Each departure is classified as one of:
 | M Theorem 4.3 (standalone SLH-DSA, `[HK22]`) | `Slhdsa.theorem_4_3`, `theorem_4_3_of_ud_le`, `slhdsaScheme_perfectlyComplete`, `Complexity.theorem_4_3_stage2Bounds` (`ξ̃_sl ≤ ξ + V_sl = ξ + 2741`), lazy-cached `PRF` variant `Complexity.theorem_4_3_lazy` | digest encoding injective (`yToBytes`), message encoding injective (`enc.Injective`), hedged pure mode, standard model for `Th_λ` and `H_msg^sl` (`ITSR`); tracks worst-case `Th_λ` oracle-evaluation counts (not non-hash RAM/circuit overhead; §4.6) |
 | M Lemma 5.1 (verification query counts) | `Scheme.VerifyCount.*`, `Concrete.Vsf_bounds_fxmssVerify`, `Concrete.Vsl_bounds_slVerify` | stateful path proved on explicit-query `fxmssPkFromSigM` (`simulateQ_fxmssPkFromSigM = Fxmss.pkFromSig`); stateless path proved on `SLHDSA.GeneralScheme.verifyInternalM` (`shrincs_verify_stateless_eq_simulateQ = Shrincs.verify`) (§4.7) |
 | M §6 classical and quantum figures | `Concrete/`, `Concrete/Quantum/` | evaluation of Table 6/7 sums; the SM-DSPR row is the document's conjecture (§2, §4.7) |
-| M Theorem 4.1, end to end in the classical ideal model | `Ideal.theorem_4_1_ideal`, `theorem_4_1_ideal_le_fullBound`, `theorem_4_1_ideal_le_fullBoundSharp` | SM-DSPR conjecture (`Games.DsprConj`); Conjecture 3.1 replaced by `ε_gc` (Lemma 3.2); narrowings: oracles at the session seed only, none in `chooseShape`; corollaries fix `q_s = 2^40` in total (§4.8) |
+| M Theorem 4.1, end to end in the classical ideal model | `Ideal.theorem_4_1_ideal_all` and corollaries `theorem_4_1_ideal_all_le_boundG`, `_le_fullBound`, `_le_fullBoundSharp`, figure `Ideal.Extend.figure_boundG` (122.23 bits); intermediate forms `theorem_4_1_ideal_full`, `theorem_4_1_ideal` | SM-DSPR conjecture (`Games.DsprConj`); Conjecture 3.1 replaced by `ε_gc` (Lemma 3.2); paper's budget (`q_s^sl ≤ 2^40`, any `q_s`, `L`); every oracle at any seed / key in both stages (§4.8) |
 | M Lemma C.8 (quantum ZeroDist) | `Undetectability.ZeroDist.Adaptive.advantage_le_of_lossless` | the document's halting assumption (Remark C.1); stage 2 as effect (§5.2) |
 | M Lemmas C.1, C.3, C.5; Corollaries C.1, C.3 (QROM) | `Undetectability.ReproQrom.*` (`lemmaC3_both_sharp`, `lemmaC3_half`, `lemmaC3_one`, `lemmaC1`, `corollaryC1`, `diReproProb_eq_reproProb_filterRun`, `diRepro_corollaryC3`); real algebra in `Undetectability.ReproHalf.*` | multi-stage unitary QROM circuit model (`ReproProg`/`DIReproProg`) with fixed per-stage query counts `q : Fin (R + 1) → ℕ` over any finite `[AddCommGroup Y]` (§5.2); no quantum lifting of `B₁`/`B₁⁺` |
 | U Lemmas 1, 2, 3 (endpoint), 7, 8, 10, 11, 13, 14, 15; Theorems 9, 16; Corollary 12 | `Undetectability/` (`TwoStageAdversary.smUdAdv_le`, `smUdAdv_le_xor`, `lemma10`, `lemma11`, `corollary12`) | quantum combs with static `(q₁, q₂)` split (§5.1); `lemma11` uses bare `hopAccept` rather than a comb (§5.1); Lemma 10 and Corollary 12 proved unconditionally for any `[AddCommGroup N]` via the polynomial method (§5.1) |
@@ -558,15 +558,31 @@ vacuity.
 - **SM-DSPR.** Hypothesis `Games.DsprConj`: the paper's conjectured row for every SM-DSPR adversary
   at `idealPr` whose second stage reads the tables only through its `≤ q` queries. The restriction
   is necessary: the seed carries the tables, so without it an adversary could read them.
-- **Narrowings of the adversary class.** (i) Oracles answer at the session seed only; other seeds
-  are independent slices the forger could simulate. (ii) `chooseShape` makes no oracle query; a
-  query there needs a guess of `PK.seed` and would cost `q₁/|P|` (Lemma C.9), not proved here. The
-  theorem's own closed form, `(51ξ + 81722)/2^128 + …`, lacks the `|P|` summands only because of
-  (ii); the sharpened sum (slope 64) keeps them and is the figure in the paper's adversary model.
-- **Signing budget in the corollaries.** They fix `q_s = 2^40` in total and evaluate ITSR at
-  `p = q_s`; the paper uses `2^40` as the stateless cap with `q_s = q_s^{sl} + L` (M §6.3). The main
-  theorem holds for every `q_s`. Lifting the ITSR step to a separate stateless cap
-  (cf. `Shrincs.SlCapForger`) is not done.
+- **Adversary class: oracles at any seed, in both stages (`Ideal/Extend/`).** `IdealForgerG` may
+  query `Th_λ` (incl. `H_grind`), `H_msg^sl` and `H_msg^sf` at any seed, in the structure phase
+  (`chooseShape`, before key generation) and in the signing phase; the faithful game `trueSuccG`
+  has one global random function per name, the session tables being its slice at the uniformly
+  sampled `k`. Signing-phase queries at other seeds read independent slices and cost nothing;
+  structure-phase queries cost `q₁/|K|` once (`trueSuccG_le`: the games differ only if `k` lands on
+  a seed queried before key generation), with `q₁ ≤ 2ξ + q_h`. The paper instead charges a
+  `q₁/|P|` summand to each of 13 collection terms (Table 6, |P| summands).
+- **Keyed functions (`Ideal/Extend/All/`).** `IdealForgerA` additionally queries `PRF` (at any key
+  and any `PK.seed`) and `PRF_msg` (any key) in both stages; stage-1 keyed queries count towards
+  the same `ξ`. The faithful game `trueSuccA` differs from the session-seed game only if a keyed
+  query in either stage hits an honest key index, so the existing `ξ/|K| + ξ/|K|` covers both
+  stages (`Ideal/Extend/All/Compare.lean`); `theorem_4_1_ideal_all` has the same bound as
+  `theorem_4_1_ideal_full`. No narrowing of the adversary class remains (signing is unavailable
+  in the structure phase because no keys exist yet).
+- **Signing budget.** `IdealForgerXS` / `IdealForgerG` / `IdealForgerA` carry a separate stateless
+  cap `qsl`, and the ITSR term is evaluated at `p = qsl` (`itsr_lift_le_cap`); the corollaries take
+  the paper's budget:
+  `qsl ≤ 2^40`, any `q_s`, any `L`, `q_h ≤ ξ`. (The earlier `theorem_4_1_ideal_le_fullBound(Sharp)`
+  fix `q_s = 2^40` in total.)
+- **Closed form and figure.** `theorem_4_1_ideal_all_le_boundG` (and `_full_le_boundG`):
+  `boundG ξ = (54ξ + 81722)/2^128 + itsrSl(ξ+1) + (ξ+12)/2^256` (slope 51 from the rows and the two
+  `ξ/|K|` terms, plus 3 from `q₁/|K|`). `figure_boundG`: log₂ ξ* ∈ [122.23, 122.24], value at ξ = 0
+  in [−111.69, −111.68]; `gain_boundG_paper` (+0.76 to +0.77 bits over 121.47) and
+  `gain_boundG_sharp` (+0.24 to +0.25 over the sharp sum). Rests on the SM-DSPR conjecture.
 - **Remark F.1** (the digest-to-index map has equal fibres) is proved (`Ideal/ItsrMap.lean`).
 
 ---

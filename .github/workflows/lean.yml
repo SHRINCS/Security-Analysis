@@ -108,6 +108,12 @@ jobs:
           #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal
           #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_le_fullBound
           #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_le_fullBoundSharp
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_full
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_full_le_fullBoundSharp
+          #print axioms ShrincsSecurity.Ideal.Extend.figure_boundG
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_all
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_all_le_boundG
+          #print axioms ShrincsSecurity.Ideal.theorem_4_1_ideal_all_le_fullBoundSharp
           EOF
           # Ensure no non-standard axioms (such as sorryAx) appear (collapse wrapped lines first)
           awk '/^ / { printf "%s", $0; next } { if (NR>1) print ""; printf "%s", $0 } END { print "" }' /tmp/axioms.log > /tmp/axioms_flat.log

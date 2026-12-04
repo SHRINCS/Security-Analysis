@@ -45,3 +45,5 @@ public import ShrincsSecurity.Shrincs.ItsrCap
 public import ShrincsSecurity.Notions.Generic.Rows.All
 public import ShrincsSecurity.Concrete.Sharp.All
 public import ShrincsSecurity.Ideal.Theorem
+public import ShrincsSecurity.Ideal.Extend.Theorem
+public import ShrincsSecurity.Ideal.Extend.TheoremAll
