@@ -1,0 +1,221 @@
+name: Lean 4 Verification (reprogramming note)
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "lean-reprogramming/**"
+      - ".github/workflows/lean-reprogramming.yml"
+  pull_request:
+    paths:
+      - "lean-reprogramming/**"
+      - ".github/workflows/lean-reprogramming.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: lean-reprogramming-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, Axiom & Hygiene Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-reprogramming/lean-toolchain)"
+
+      - name: Cache Lake packages and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            lean-reprogramming/.lake/packages
+            lean-reprogramming/.lake/build
+          key: lean-reprogramming-${{ runner.os }}-${{ hashFiles('lean-reprogramming/lean-toolchain', 'lean-reprogramming/lake-manifest.json') }}-${{ hashFiles('lean-reprogramming/ShrincsSecurity/**/*.lean') }}
+          restore-keys: |
+            lean-reprogramming-${{ runner.os }}-${{ hashFiles('lean-reprogramming/lean-toolchain', 'lean-reprogramming/lake-manifest.json') }}-
+
+      - name: Fetch Mathlib cache
+        working-directory: lean-reprogramming
+        run: lake exe cache get
+
+      - name: Full Lake build (strict 0 errors, 0 warnings)
+        working-directory: lean-reprogramming
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee /tmp/lake-build.log
+          if grep -q "warning:" /tmp/lake-build.log; then
+            echo "::error::Build emitted compiler or linter warnings."
+            grep -n -C 2 "warning:" /tmp/lake-build.log
+            exit 1
+          fi
+
+      - name: Check forbidden tokens (zero sorry/axiom/admit/unsafe/native_decide/extern)
+        run: |
+          if grep -rnE '\b(sorry|admit|axiom|unsafe|implemented_by|native_decide)\b|@\[extern' lean-reprogramming/ShrincsSecurity/; then
+            echo "::error::Forbidden escape-hatch token detected."
+            exit 1
+          fi
+          echo "CLEAN: zero forbidden tokens."
+
+      - name: Verify axioms of headline theorems
+        working-directory: lean-reprogramming
+        run: |
+          set -euo pipefail
+          lake env lean --stdin <<'EOF' | tee /tmp/axioms.log
+          import ShrincsSecurity
+          #print axioms ShrincsSecurity.Undetectability.ReproQrom.lemmaC3_both_sharp
+          #print axioms ShrincsSecurity.Undetectability.ReproQrom.diRepro_corollaryC3
+          #print axioms ShrincsSecurity.ReproNote.O2H.o2h
+          #print axioms ShrincsSecurity.ReproNote.O2H.o2h_fun
+          #print axioms ShrincsSecurity.ReproNote.O2H.tight_single_sqrt_fails
+          #print axioms ShrincsSecurity.ReproNote.O2H.tight_single_sqrt_fails_half
+          #print axioms ShrincsSecurity.ReproNote.Fourier.lem_fourier
+          #print axioms ShrincsSecurity.ReproNote.FourierJaeger.lem_fourier_jaeger
+          #print axioms ShrincsSecurity.ReproNote.Deferred.deferred_a
+          #print axioms ShrincsSecurity.ReproNote.Deferred.deferred_b
+          #print axioms ShrincsSecurity.ReproNote.Deferred.lem_fourier_coherent
+          #print axioms ShrincsSecurity.ReproNote.Ghhm.thm_ghhm
+          #print axioms ShrincsSecurity.ReproNote.Ghhm.thm_ghhm_sharp
+          #print axioms ShrincsSecurity.ReproNote.Ghhm.cor_ghhm_pointwise
+          #print axioms ShrincsSecurity.ReproNote.GhhmPaper.thm_ghhm_paper
+          #print axioms ShrincsSecurity.ReproNote.Variable.lem_ghhm_variable
+          #print axioms ShrincsSecurity.ReproNote.Variable.lem_ghhm_variable_sharp
+          #print axioms ShrincsSecurity.ReproNote.VariablePaper.lem_ghhm_variable_paper
+          #print axioms ShrincsSecurity.ReproNote.Repro.lem_repro
+          #print axioms ShrincsSecurity.ReproNote.Repro.lem_repro_of_le
+          #print axioms ShrincsSecurity.ReproNote.Repro.lem_repro_sharp
+          #print axioms ShrincsSecurity.ReproNote.Repro.cor_repro_half
+          #print axioms ShrincsSecurity.ReproNote.Repro.rem_padding
+          #print axioms ShrincsSecurity.ReproNote.Repro.rem_padding_after
+          #print axioms ShrincsSecurity.ReproNote.Padding.padding_count
+          #print axioms ShrincsSecurity.ReproNote.Padding.padding_count_after
+          #print axioms ShrincsSecurity.ReproNote.Padding.padding_bound
+          #print axioms ShrincsSecurity.ReproNote.Padding.padding_bound_after
+          #print axioms ShrincsSecurity.ReproNote.Padding.padding_order
+          #print axioms ShrincsSecurity.ReproNote.Padding.padding_order_fails
+          #print axioms ShrincsSecurity.ReproNote.Reads.lem_repro_reads
+          #print axioms ShrincsSecurity.ReproNote.Reads.lem_repro_reads_sharp
+          #print axioms ShrincsSecurity.ReproNote.ReadsPaper.lem_repro_reads_paper
+          #print axioms ShrincsSecurity.ReproNote.Complete.cor_ghhm_pointwise_occurring
+          #print axioms ShrincsSecurity.ReproNote.Complete.vProb_toVAdv
+          #print axioms ShrincsSecurity.ReproNote.Complete.qBound_toVAdv
+          #print axioms ShrincsSecurity.ReproNote.Complete.lem_repro_atMost
+          #print axioms ShrincsSecurity.ReproNote.Complete.lem_repro_of_le_atMost
+          #print axioms ShrincsSecurity.ReproNote.Complete.cor_repro_half_atMost
+          #print axioms ShrincsSecurity.ReproNote.Complete.paddingK_count
+          #print axioms ShrincsSecurity.ReproNote.Complete.paddingK_bound
+          #print axioms ShrincsSecurity.ReproNote.Complete.paddingK_bound_after
+          #print axioms ShrincsSecurity.ReproNote.Complete.paddingK_order
+          #print axioms ShrincsSecurity.ReproNote.Complete.reduceK_ofReduction
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.hd_inv
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.star_fEntry_hadamard
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.hop_chain_mono
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.hop_chain_of_mono
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.tight_e_one_pos
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.tight_e_one_ge
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.same_input_attains
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.attempts_attain_prog
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.attempts_single_lt
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.attempts_fixed
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.addByXor_unitary
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.addByXor_mulVec
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.xorByAdd_unitary
+          #print axioms ShrincsSecurity.ReproNote.RemarksMore.xorByAdd_mulVec
+          #print axioms ShrincsSecurity.ReproNote.Unitary.copyPerm_unitary
+          #print axioms ShrincsSecurity.ReproNote.Unitary.deferred_measurement
+          #print axioms ShrincsSecurity.ReproNote.Unitary.deferred_joint
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_game
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_msg_from
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_pMax
+          #print axioms ShrincsSecurity.ReproNote.Unitary.stageU_projBlk
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_dummy_game
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_record
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_record_one
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_record_zero
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_record_marg
+          #print axioms ShrincsSecurity.ReproNote.Unitary.fact1_game_of_record
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.retProb_toRAdv
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.lem_repro_reads_completed
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.kBound_toRAdv_of_fresh
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.exists_freshCmp
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.lem_repro_reads_atMost
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.exists_not_kBound_toRAdv
+          #print axioms ShrincsSecurity.ReproNote.CompleteReads.lem_repro_reads_ofRAdv
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_ghhm_variable_sharp_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_of_le_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_sharp_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_reads_sharp_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_atMost_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_of_le_atMost_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.cor_repro_half_atMost_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_reads_completed_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.lem_repro_reads_atMost_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_bound_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_bound_after_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_bound_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_bound_after_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.reads_reduction_bound_exec
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_count_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_count_after_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_bound_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_bound_after_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_count_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_count_after_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_bound_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_bound_after_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_order_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.padding_order_stable
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_order_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.paddingK_order_stable
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.reads_reduction_order_run
+          #print axioms ShrincsSecurity.ReproNote.ExecMore.reads_reduction_order_stable
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.cor_reads_distinct
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.cor_reads_attempts
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.tight_prob_one
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.tight_prob_zero
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.tight_any_S
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.tight_numbers
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.example_padding_numbers
+          #print axioms ShrincsSecurity.ReproNote.ReadsCor.example_distinct
+          #print axioms ShrincsSecurity.ReproNote.Exec.lem_ghhm_variable_exec
+          #print axioms ShrincsSecurity.ReproNote.Exec.lem_repro_exec
+          #print axioms ShrincsSecurity.ReproNote.Exec.cor_repro_half_exec
+          #print axioms ShrincsSecurity.ReproNote.Exec.lem_repro_reads_exec
+          #print axioms ShrincsSecurity.ReproNote.Exec.cor_reads_distinct_exec
+          #print axioms ShrincsSecurity.ReproNote.Exec.cor_reads_attempts_exec
+          #print axioms ShrincsSecurity.ReproNote.Remarks.ghhm_compare_iff
+          #print axioms ShrincsSecurity.ReproNote.Remarks.ghhm_compare_le_three
+          #print axioms ShrincsSecurity.ReproNote.Remarks.hop_chain
+          #print axioms ShrincsSecurity.ReproNote.Remarks.tight_e_one_le
+          #print axioms ShrincsSecurity.ReproNote.Tight.pure_helstrom
+          #print axioms ShrincsSecurity.ReproNote.Tight.fam_adv_le
+          #print axioms ShrincsSecurity.ReproNote.Tight.fam_adv_opt
+          #print axioms ShrincsSecurity.ReproNote.Tight.fam_gt
+          #print axioms ShrincsSecurity.ReproNote.Sets.hadamardChar_bijective
+          #print axioms ShrincsSecurity.ReproNote.Sets.fourierMatrix_hadamard
+          #print axioms ShrincsSecurity.ReproNote.Sets.abelian_reversal
+          #print axioms ShrincsSecurity.ReproNote.Sets.add_by_xor
+          #print axioms ShrincsSecurity.ReproNote.Sets.xor_by_add
+          #print axioms ShrincsSecurity.ReproNote.Sets.lem_repro_zmod
+          #print axioms ShrincsSecurity.ReproNote.ReadsPadding.reads_reduction_count
+          #print axioms ShrincsSecurity.ReproNote.ReadsPadding.reads_reduction_bound
+          #print axioms ShrincsSecurity.ReproNote.ReadsPadding.exists_pad
+          #print axioms ShrincsSecurity.ReproNote.ReadsPadding.reads_reduction_order
+          #print axioms ShrincsSecurity.ReproNote.ReadsPadding.toRet_prob
+          #print axioms ShrincsSecurity.ReproNote.ReadsPadding.toRet_not_kBound
+          EOF
+          # Ensure no non-standard axioms (such as sorryAx) appear (collapse wrapped lines first)
+          awk '/^ / { printf "%s", $0; next } { if (NR>1) print ""; printf "%s", $0 } END { print "" }' /tmp/axioms.log > /tmp/axioms_flat.log
+          if grep -E "depends on axioms:" /tmp/axioms_flat.log | grep -vE '^.+ depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$'; then
+            echo "::error::Unexpected axiom detected!"
+            exit 1
+          fi
+          echo "ALL HEADLINE THEOREMS DEPEND ONLY ON STANDARD AXIOMS."
