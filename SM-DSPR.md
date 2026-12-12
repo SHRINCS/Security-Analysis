@@ -72,3 +72,9 @@ $$
 $$
 
 By orthogonality the advantage is at most $4\|\psi-\phi\|^2\le16q^2/N$. The bound holds uniformly in the cutoff. The real computation halts almost surely and the payoff is bounded, so the result follows by taking the cutoff to infinity.
+
+## Lean checks
+
+Run `lean SM_DSPR.lean` with Lean 4.36.0 and its standard library. [The companion file](./SM_DSPR.lean) checks the classical payoff from the unread-entry estimate. In a finite model it proves the adaptive selection identity, the flagged query weight for a table-dependent choice, and the $3/8$ bound. The model labels nonmatching outputs separately for each target using the same $N-1$ labels.
+
+`SMDSPR.quantumBound` derives the final inequality assuming the reference probabilities equal the finite sums and the stated distance and projection estimates hold. The oracle arguments establishing these hypotheses, the classical transcript estimate and the cutoff limit remain informal.
