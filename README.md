@@ -2,8 +2,6 @@
 
 This repository holds the security analysis of SHRINCS: the definitions, reductions, and concrete security bounds that accompany the specification in [`SHRINCS/shrincs-bip`](https://github.com/SHRINCS/shrincs-bip).
 
-Author: Mikhail Kudinov
-
 > [!WARNING]
 >
 > The documents in this repository are research drafts. They have not yet been sufficiently peer reviewed or independently audited, and they may contain errors in statements, proofs, or concrete figures.
@@ -12,12 +10,14 @@ Author: Mikhail Kudinov
 
 ## Documents
 
-| File | Contents |
-|---|---|
-| [`SHRINCS-Security-Analysis.pdf`](./SHRINCS-Security-Analysis.pdf) | The main paper: the SHRINCS construction, its security reduction, and the concrete security bounds for the stated parameter sets. |
-| [`ITSR-Classical.pdf`](./ITSR-Classical.pdf) | A classical bound on interleaved target-subset resilience (ITSR) for the hash used in the few-time signature component. |
-| [`Undetectability.pdf`](./Undetectability.pdf) | A bound on the undetectability (UD) of the tweakable hash function used in the reduction. |
-| [`Reprogramming-Techniques.pdf`](./Reprogramming-Techniques.pdf) | A tighter adaptive reprogramming theorem in the quantum random oracle model, used to answer signing queries in the reduction, and a finer query count for reductions that reprogram one-time leaves, as in the stateful path. |
+| File | Authors | Contents |
+|---|---|---|
+| [`SHRINCS-Security-Analysis.pdf`](./SHRINCS-Security-Analysis.pdf) | Mikhail Kudinov | The main paper: the SHRINCS construction, its security reduction, and the concrete security bounds for the stated parameter sets. |
+| [`ITSR.pdf`](./ITSR.pdf) | Mikhail Kudinov, Xingyu Zhou | Bounds on interleaved target-subset resilience (ITSR) for the hash used in the few-time signature component: a classical bound that avoids reprogramming, and a quantum bound with a tighter reprogramming count. |
+| [`Undetectability.pdf`](./Undetectability.pdf) | Mikhail Kudinov | A bound on the undetectability (UD) of the tweakable hash function used in the reduction. |
+| [`Reprogramming-Techniques.pdf`](./Reprogramming-Techniques.pdf) | Mikhail Kudinov, Xingyu Zhou | A tighter adaptive reprogramming theorem in the quantum random oracle model, used to answer signing queries in the reduction, and a finer query count for reductions that reprogram one-time leaves, as in the stateful path. |
+
+`ITSR.pdf` was released as `ITSR-Classical.pdf` before release `v2026-12-23`; issues filed earlier refer to it by that name.
 
 Each theorem states the model it holds in (classical or quantum random oracle model, the adversary class, and single- or multi-target setting) and the assumptions it depends on. A bound holds only under those stated assumptions and for the parameters it is evaluated at. It says nothing about side channels, implementation bugs, key management, or misuse of the state.
 
