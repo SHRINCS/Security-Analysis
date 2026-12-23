@@ -16,6 +16,7 @@ This repository holds the security analysis of SHRINCS: the definitions, reducti
 | [`ITSR.pdf`](./ITSR.pdf) | Mikhail Kudinov, Xingyu Zhou | Bounds on interleaved target-subset resilience (ITSR) for the hash used in the few-time signature component: a classical bound that avoids reprogramming, and a quantum bound with a tighter reprogramming count. |
 | [`Undetectability.pdf`](./Undetectability.pdf) | Mikhail Kudinov | A bound on the undetectability (UD) of the tweakable hash function used in the reduction. |
 | [`Reprogramming-Techniques.pdf`](./Reprogramming-Techniques.pdf) | Mikhail Kudinov, Xingyu Zhou | A tighter adaptive reprogramming theorem in the quantum random oracle model, used to answer signing queries in the reduction, and a finer query count for reductions that reprogram one-time leaves, as in the stateful path. |
+| [`DSPR.pdf`](./DSPR.pdf) | Mikhail Kudinov, Xingyu Zhou | Bounds on multi-target decisional second-preimage resistance (DSPR) of the tweakable hash function that do not lose a factor in the number of targets, against classical and quantum adversaries, with an application to the preimage game with openings. |
 
 `ITSR.pdf` was released as `ITSR-Classical.pdf` before release `v2026-12-23`; issues filed earlier refer to it by that name.
 
