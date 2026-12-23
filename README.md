@@ -2,7 +2,7 @@
 
 This repository holds the security analysis of SHRINCS: the definitions, reductions, and concrete security bounds that accompany the specification in [`SHRINCS/shrincs-bip`](https://github.com/SHRINCS/shrincs-bip).
 
-Author: Mikhail Kudinov
+Authors: Mikhail Kudinov and Xingyu Zhou
 
 > [!WARNING]
 >
@@ -18,6 +18,7 @@ Author: Mikhail Kudinov
 | [`ITSR-Classical.pdf`](./ITSR-Classical.pdf) | A classical bound on interleaved target-subset resilience (ITSR) for the hash used in the few-time signature component. |
 | [`Undetectability.pdf`](./Undetectability.pdf) | A bound on the undetectability (UD) of the tweakable hash function used in the reduction. |
 | [`Reprogramming-Techniques.pdf`](./Reprogramming-Techniques.pdf) | A tighter adaptive reprogramming theorem in the quantum random oracle model, used to answer signing queries in the reduction, and a finer query count for reductions that reprogram one-time leaves, as in the stateful path. |
+| [`DSPR.pdf`](./DSPR.pdf) | Bounds on multi-target decisional second-preimage resistance (DSPR) of the tweakable hash function that do not lose a factor in the number of targets, against classical and quantum adversaries, with an application to the preimage game with openings. |
 
 Each theorem states the model it holds in (classical or quantum random oracle model, the adversary class, and single- or multi-target setting) and the assumptions it depends on. A bound holds only under those stated assumptions and for the parameters it is evaluated at. It says nothing about side channels, implementation bugs, key management, or misuse of the state.
 
